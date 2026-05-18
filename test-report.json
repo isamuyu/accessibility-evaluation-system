@@ -1,0 +1,158 @@
+{
+  "testTime": "4/24/2026, 5:20:28 PM",
+  "summary": {
+    "total": 20,
+    "pass": 11,
+    "fail": 9,
+    "rate": "55.0%"
+  },
+  "results": [
+    {
+      "test": "创建多建筑项目(3个建筑)",
+      "status": "PASS",
+      "detail": "ID: f4185e62-d5c7-439b-8575-b72edb06ae37"
+    },
+    {
+      "test": "查询项目详情含建筑列表",
+      "status": "PASS",
+      "detail": "建筑数: 3"
+    },
+    {
+      "test": "建筑数量验证",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "建筑类型存储验证",
+      "status": "PASS",
+      "detail": "三种类型均正确"
+    },
+    {
+      "test": "控制项加载(测试住宅楼)",
+      "status": "FAIL",
+      "detail": "接口不存在"
+    },
+    {
+      "test": "控制项加载(测试公共建筑)",
+      "status": "FAIL",
+      "detail": "接口不存在"
+    },
+    {
+      "test": "控制项加载(测试宿舍楼)",
+      "status": "FAIL",
+      "detail": "接口不存在"
+    },
+    {
+      "test": "执行合算(测试住宅楼)",
+      "status": "FAIL",
+      "detail": "还有14项控制项未核查"
+    },
+    {
+      "test": "执行合算(测试公共建筑)",
+      "status": "FAIL",
+      "detail": "还有13项控制项未核查"
+    },
+    {
+      "test": "执行合算(测试宿舍楼)",
+      "status": "FAIL",
+      "detail": "还有19项控制项未核查"
+    },
+    {
+      "test": "计算历史查询",
+      "status": "PASS",
+      "detail": "共0条记录"
+    },
+    {
+      "test": "报告列表查询(测试住宅楼)",
+      "status": "PASS",
+      "detail": "共0份报告"
+    },
+    {
+      "test": "报告列表查询(测试公共建筑)",
+      "status": "PASS",
+      "detail": "共0份报告"
+    },
+    {
+      "test": "报告列表查询(测试宿舍楼)",
+      "status": "PASS",
+      "detail": "共0份报告"
+    },
+    {
+      "test": "无效建筑ID生成报告",
+      "status": "PASS",
+      "detail": "code:404"
+    },
+    {
+      "test": "项目级合算",
+      "status": "FAIL",
+      "detail": "接口不存在"
+    },
+    {
+      "test": "无token访问拒绝",
+      "status": "PASS",
+      "detail": "HTTP 401"
+    },
+    {
+      "test": "无效token拒绝",
+      "status": "PASS",
+      "detail": "code:401"
+    },
+    {
+      "test": "并发合算处理",
+      "status": "FAIL",
+      "detail": "成功0/3"
+    },
+    {
+      "test": "大数据建筑创建",
+      "status": "FAIL",
+      "detail": "评价类型无效"
+    }
+  ],
+  "recommendations": [
+    {
+      "issue": "控制项加载(测试住宅楼)",
+      "detail": "接口不存在",
+      "priority": "中"
+    },
+    {
+      "issue": "控制项加载(测试公共建筑)",
+      "detail": "接口不存在",
+      "priority": "中"
+    },
+    {
+      "issue": "控制项加载(测试宿舍楼)",
+      "detail": "接口不存在",
+      "priority": "中"
+    },
+    {
+      "issue": "执行合算(测试住宅楼)",
+      "detail": "还有14项控制项未核查",
+      "priority": "中"
+    },
+    {
+      "issue": "执行合算(测试公共建筑)",
+      "detail": "还有13项控制项未核查",
+      "priority": "中"
+    },
+    {
+      "issue": "执行合算(测试宿舍楼)",
+      "detail": "还有19项控制项未核查",
+      "priority": "中"
+    },
+    {
+      "issue": "项目级合算",
+      "detail": "接口不存在",
+      "priority": "中"
+    },
+    {
+      "issue": "并发合算处理",
+      "detail": "成功0/3",
+      "priority": "中"
+    },
+    {
+      "issue": "大数据建筑创建",
+      "detail": "评价类型无效",
+      "priority": "中"
+    }
+  ]
+}

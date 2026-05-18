@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>分类模式评价 - 无障碍设施评价系统</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; }
+    .sidebar { width: 260px; background: #1a1f36; min-height: 100vh; position: fixed; left: 0; top: 0; z-index: 100; }
+    .sidebar-header { padding: 24px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .sidebar-logo { color: white; font-size: 18px; font-weight: 600; }
+    .sidebar-logo i { margin-right: 10px; color: #4f46e5; }
+    .nav-item { display: flex; align-items: center; padding: 14px 24px; color: #94a3b8; text-decoration: none; transition: all 0.2s; cursor: pointer; }
+    .nav-item:hover, .nav-item.active { background: rgba(79, 70, 229, 0.15); color: #a5b4fc; }
+    .nav-item.active { border-left: 3px solid #4f46e5; }
+    .nav-item i { width: 24px; margin-right: 12px; }
+    .main-content { margin-left: 260px; padding: 24px; min-height: 100vh; }
+    .header { background: white; padding: 16px 24px; border-radius: 12px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .card { background: white; border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .btn { padding: 9px 18px; border-radius: 8px; border: none; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: #4f46e5; color: white; }
+    .btn-primary:hover:not(:disabled) { background: #4338ca; }
+    .btn-secondary { background: #f3f4f6; color: #374151; border: 1px solid #e5e7eb; }
+    .btn-secondary:hover:not(:disabled) { background: #e5e7eb; }
+    .btn-success { background: #10b981; color: white; }
+    .btn-success:hover:not(:disabled) { background: #059669; }
+    .btn-danger { background: #ef4444; color: white; }
+    .btn-danger:hover:not(:disabled) { background: #dc2626; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 14px; }
+    .form-input { width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: border-color 0.2s; outline: none; }
+    .form-input:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
+    .form-select { width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background: white; outline: none; }
+    .form-select:focus { border-color: #4f46e5; }
+    .form-textarea { width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; resize: vertical; outline: none; min-height: 80px; }
+    .hidden { display: none !important; }
+    .progress-bar { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #4f46e5; border-radius: 4px; transition: width 0.4s; }
+    .progress-fill.green { background: #10b981; }
+    .badge { padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; display: inline-block; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-green { background: #d1fae5; color: #065f46; }
+    .badge-gray { background: #f3f4f6; color: #6b7280; }
+    .badge-purple { background: #ede9fe; color: #5b21b6; }
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: flex-start; padding-top: 40px; }
+    .modal.active { display: flex; }
+    .modal-content { background: white; border-radius: 12px; width: 90%; max-width: 700px; max-height: 85vh; overflow-y: auto; animation: slideIn 0.2s ease; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-header { padding: 20px 24px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: white; z-index: 10; }
+    .modal-body { padding: 24px; }
+    .modal-footer { padding: 16px 24px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: 12px; position: sticky; bottom: 0; background: white; }
+    .toast { position: fixed; top: 20px; right: 20px; z-index: 9999; background: white; border-radius: 10px; padding: 14px 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 10px; font-size: 14px; transform: translateX(120%); transition: transform 0.3s ease; max-width: 360px; }
+    .toast.show { transform: translateX(0); }
+    .toast.success { border-left: 4px solid #10b981; }
+    .toast.error { border-left: 4px solid #ef4444; }
+    .toast.info { border-left: 4px solid #3b82f6; }
+    .toast.warning { border-left: 4px solid #f59e0b; }
+    .empty-state { text-align: center; padding: 48px 24px; color: #9ca3af; }
+    .empty-state i { font-size: 48px; margin-bottom: 16px; display: block; }
+    .loading-spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid #e5e7eb; border-top-color: #4f46e5; border-radius: 50%; animation: spin 0.6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* 标签页 */
+    .tab-nav { display: flex; border-bottom: 2px solid #e5e7eb; margin-bottom: 24px; gap: 4px; }
+    .tab-item { padding: 10px 20px; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; color: #6b7280; font-size: 14px; font-weight: 500; transition: all 0.2s; }
+    .tab-item:hover { color: #4f46e5; }
+    .tab-item.active { border-bottom-color: #4f46e5; color: #4f46e5; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* 控制项样式 */
+    .control-item { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-bottom: 10px; transition: all 0.2s; }
+    .control-item:hover { border-color: #c7d2fe; }
+    .control-item.passed { border-left: 4px solid #10b981; background: #f0fdf4; }
+    .control-item.failed { border-left: 4px solid #ef4444; background: #fff5f5; }
+    .control-item.pending { border-left: 4px solid #d1d5db; }
+    .control-item-code { font-size: 12px; font-weight: 600; color: #6b7280; background: #f3f4f6; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+    .control-item-content { flex: 1; font-size: 14px; color: #374151; line-height: 1.6; }
+    .control-radio-btn { display: flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 6px; border: 1px solid #d1d5db; cursor: pointer; font-size: 13px; transition: all 0.15s; background: white; }
+    .control-radio-btn.selected-passed { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+    .control-radio-btn.selected-failed { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
+
+    /* 系统评分样式 */
+    .dimension-header { background: #f8faff; border: 1px solid #e0e7ff; padding: 14px 18px; border-radius: 10px; margin-bottom: 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .dimension-header:hover { background: #eef2ff; }
+    .score-item { border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; margin-bottom: 8px; transition: all 0.2s; }
+    .score-item:hover { border-color: #c7d2fe; }
+    .score-item.scored { border-left: 4px solid #4f46e5; }
+    .score-item.not-applicable { border-left: 4px solid #9ca3af; background: #f9fafb; }
+    .score-item-code { font-size: 11px; font-weight: 600; color: #6b7280; background: #f3f4f6; padding: 2px 7px; border-radius: 4px; margin-bottom: 4px; display: inline-block; }
+    .score-item-text { font-size: 13px; color: #374151; line-height: 1.5; }
+    .score-number-input { width: 80px; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px; text-align: center; font-size: 14px; font-weight: 600; }
+    .score-number-input:focus { outline: none; border-color: #4f46e5; }
+
+    /* 设施样式 */
+    .facility-card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-bottom: 12px; transition: all 0.2s; }
+    .facility-card:hover { border-color: #c7d2fe; box-shadow: 0 2px 8px rgba(79,70,229,0.08); }
+    .facility-name { font-weight: 600; color: #1f2937; font-size: 15px; }
+    .facility-scores-panel { background: #f8faff; border: 1px solid #e0e7ff; border-radius: 10px; padding: 16px; margin-top: 12px; }
+
+    /* 建筑选择器 */
+    .building-selector { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    .building-btn { padding: 8px 16px; border-radius: 8px; border: 2px solid #e5e7eb; cursor: pointer; font-size: 13px; font-weight: 500; background: white; transition: all 0.2s; color: #374151; }
+    .building-btn:hover { border-color: #a5b4fc; }
+    .building-btn.active { border-color: #4f46e5; background: #eef2ff; color: #4f46e5; }
+
+    /* 折叠箭头 */
+    .collapse-arrow { transition: transform 0.2s; }
+    .collapsed .collapse-arrow { transform: rotate(-90deg); }
+
+    /* ===== 移动端响应式 ===== */
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99; }
+    .sidebar-overlay.show { display: block; }
+    .mobile-menu-btn { display: none; background: none; border: none; font-size: 20px; color: #374151; cursor: pointer; padding: 4px 8px; }
+
+    /* 底部Tab导航 */
+    .bottom-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e5e7eb; z-index: 90; padding: 0; box-shadow: 0 -2px 8px rgba(0,0,0,0.08); }
+    .bottom-nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 4px; color: #9ca3af; font-size: 10px; cursor: pointer; transition: color 0.2s; text-decoration: none; gap: 2px; border: none; background: none; }
+    .bottom-nav-item i { font-size: 18px; }
+    .bottom-nav-item.active { color: #4f46e5; }
+    .bottom-nav-item:hover { color: #4f46e5; }
+
+    @media (max-width: 1024px) {
+      .sidebar { width: 64px; }
+      .sidebar-logo { display: none; }
+      .nav-item span { display: none; }
+      .nav-item { justify-content: center; padding: 14px; }
+      .nav-item i { margin: 0; width: auto; }
+      .nav-item.active { border-left: none; border-bottom: 3px solid #4f46e5; }
+      .main-content { margin-left: 64px; }
+      .user-info-text { display: none; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); transition: transform 0.3s ease; width: 260px; }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-logo { display: block; }
+      .nav-item span { display: inline; }
+      .nav-item { justify-content: flex-start; padding: 14px 24px; }
+      .nav-item.active { border-left: 3px solid #4f46e5; border-bottom: none; }
+      .main-content { margin-left: 0; padding: 16px 12px 80px; }
+      .mobile-menu-btn { display: block; }
+      .bottom-nav { display: flex; }
+      .tab-nav { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .tab-item { white-space: nowrap; padding: 10px 14px; }
+    }
+
+    @media (max-width: 480px) {
+      .main-content { padding: 12px 8px 80px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 通知容器 -->
+  <div id="toastContainer" class="toast" role="alert"></div>
+
+  <!-- 遮罩层 -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- 主应用 -->
+  <div id="app">
+    <aside class="sidebar" id="mainSidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-universal-access"></i> 无障碍评价系统</div>
+      </div>
+      <nav style="padding: 12px 0;">
+        <a class="nav-item" href="index.html"><i class="fas fa-home"></i> 首页概览</a>
+        <a class="nav-item active" href="index.html?page=projects"><i class="fas fa-folder-open"></i> 项目管理</a>
+      </nav>
+      <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 20px; border-top: 1px solid rgba(255,255,255,0.08);">
+        <div style="color: #94a3b8; font-size: 13px;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+            <div style="width:32px;height:32px;background:#4f46e5;border-radius:8px;display:flex;align-items:center;justify-content:center;">
+              <i class="fas fa-user" style="font-size:14px;color:white;"></i>
+            </div>
+            <div id="userInfo" style="font-weight:500;color:#e2e8f0;">加载中...</div>
+          </div>
+          <a href="#" id="logoutBtn" style="color: #f87171; text-decoration: none; font-size:13px;">
+            <i class="fas fa-sign-out-alt"></i> 退出登录
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+          <div>
+            <h1 style="font-size: 18px; font-weight: 600; color: #1f2937;">分类模式评价</h1>
+          <p style="font-size: 13px; color: #6b7280; margin-top: 4px;" id="headerProjectName">按评价类型批量录入：控制项、系统评分、设施评分</p>
+        </div>
+        </div>
+        <div id="headerActions"></div>
+      </div>
+
+      <!-- 底部Tab导航 -->
+      <div class="bottom-nav">
+        <button class="bottom-nav-item" onclick="window.location.href='index.html'">
+          <i class="fas fa-home"></i><span>首页</span>
+        </button>
+        <button class="bottom-nav-item" onclick="window.location.href='index.html?page=projects'">
+          <i class="fas fa-folder-open"></i><span>项目</span>
+        </button>
+        <button class="bottom-nav-item active" onclick="switchPage('evaluation')">
+          <i class="fas fa-clipboard-check"></i><span>评价</span>
+        </button>
+        <button class="bottom-nav-item" onclick="window.location.href='index.html?page=reports'">
+          <i class="fas fa-file-alt"></i><span>报告</span>
+        </button>
+        <button class="bottom-nav-item">
+          <i class="fas fa-ellipsis-h"></i><span>更多</span>
+        </button>
+      </div>
+
+      <!-- 建筑选择 -->
+      <div id="buildingSelectorArea" class="card" style="display: none;">
+        <div style="font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 12px;">
+          <i class="fas fa-building" style="margin-right: 6px; color: #4f46e5;"></i>选择建筑
+        </div>
+        <div id="buildingSelector" class="building-selector">
+          <!-- 建筑按钮由JS生成 -->
+        </div>
+      </div>
+
+      <!-- 评价内容区 -->
+      <div id="evaluationContent" style="display: none;">
+        <!-- 标签页导航 -->
+        <div class="tab-nav">
+          <div class="tab-item active" onclick="switchTab('control')">
+            <i class="fas fa-check-square"></i> 控制项核查
+          </div>
+          <div class="tab-item" onclick="switchTab('system')">
+            <i class="fas fa-star"></i> 系统评分
+          </div>
+          <div class="tab-item" onclick="switchTab('facility')">
+            <i class="fas fa-cube"></i> 设施评分
+          </div>
+        </div>
+
+        <!-- 控制项标签页 -->
+        <div id="controlTab" class="tab-content active">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+              <h3 style="font-size:16px;font-weight:600;color:#374151;">控制项核查</h3>
+              <div style="font-size:13px;color:#6b7280;">
+                进度: <span id="controlProgress">0/0</span>
+              </div>
+            </div>
+            <div id="controlList">
+              <div class="empty-state">
+                <span class="loading-spinner"></span>
+                <p>加载中...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 系统评分标签页 -->
+        <div id="systemTab" class="tab-content">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+              <h3 style="font-size:16px;font-weight:600;color:#374151;">系统评分</h3>
+              <div style="font-size:13px;color:#6b7280;">
+                进度: <span id="systemProgress">0/0</span>
+              </div>
+            </div>
+            <div id="systemList">
+              <div class="empty-state">
+                <span class="loading-spinner"></span>
+                <p>加载中...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 设施评分标签页 -->
+        <div id="facilityTab" class="tab-content">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+              <h3 style="font-size:16px;font-weight:600;color:#374151;">设施评分</h3>
+              <button class="btn btn-primary btn-sm" onclick="openAddFacilityModal()">
+                <i class="fas fa-plus"></i> 添加设施
+              </button>
+            </div>
+            <div id="facilityList">
+              <div class="empty-state">
+                <span class="loading-spinner"></span>
+                <p>加载中...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 未选择项目提示 -->
+      <div id="noProjectTip" class="card">
+        <div class="empty-state">
+          <i class="fas fa-folder-open"></i>
+          <p>请先选择一个项目开始评价</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 添加设施弹窗 -->
+  <div id="addFacilityModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 style="font-size: 16px; font-weight: 600;">添加设施</h3>
+        <button class="btn btn-sm btn-secondary" onclick="closeAddFacilityModal()" style="padding: 4px 8px;">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">设施类别 <span style="color: #ef4444;">*</span></label>
+          <select id="facilityCategory" class="form-select" onchange="onFacilityCategoryChange()">
+            <option value="">请选择类别</option>
+            <option value="access_passage">无障碍通道</option>
+            <option value="wheelchair_ramp">轮椅坡道</option>
+            <option value="access_entrance">无障碍出入口</option>
+            <option value="door">门</option>
+            <option value="access_elevator">无障碍电梯</option>
+            <option value="tactile_path">盲道</option>
+            <option value="public_toilet">公共卫生间(厕所)</option>
+            <option value="accessible_toilet">无障碍厕所</option>
+            <option value="public_bathroom">公共浴室和更衣室</option>
+            <option value="accessible_bathroom">无障碍浴室</option>
+            <option value="wheelchair_seat">轮椅席位和低位服务设施</option>
+            <option value="bedroom">居室</option>
+            <option value="other_passage">其他无障碍通行设施</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">设施名称 <span style="color: #ef4444;">*</span></label>
+          <input type="text" id="facilityName" class="form-input" placeholder="请输入设施名称">
+        </div>
+        <div class="form-group">
+          <label class="form-label">位置</label>
+          <input type="text" id="facilityLocation" class="form-input" placeholder="如：一层大厅、东侧走廊">
+        </div>
+        <div class="form-group">
+          <label class="form-label">数量</label>
+          <input type="number" id="facilityQuantity" class="form-input" value="1" min="1">
+        </div>
+        <div class="form-group">
+          <label class="form-label">规格参数</label>
+          <input type="text" id="facilitySpec" class="form-input" placeholder="如：宽度1.2m，坡度1:12">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeAddFacilityModal()">取消</button>
+        <button class="btn btn-primary" onclick="submitAddFacility()">添加</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 编辑设施弹窗 -->
+  <div id="editFacilityModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 style="font-size:16px;font-weight:600;">编辑设施信息</h3>
+        <button class="btn btn-sm btn-secondary" onclick="closeEditFacilityModal()" style="padding:4px 8px;">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">设施名称 <span style="color:#ef4444;">*</span></label>
+          <input type="text" id="editFacilityName" class="form-input" placeholder="请输入设施名称">
+        </div>
+        <div class="form-group">
+          <label class="form-label">位置</label>
+          <input type="text" id="editFacilityLocation" class="form-input" placeholder="如：一层大厅、东侧走廊">
+        </div>
+        <div class="form-group">
+          <label class="form-label">规格说明</label>
+          <input type="text" id="editFacilitySpec" class="form-input" placeholder="如：宽度1.2m，坡度1:12">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeEditFacilityModal()">取消</button>
+        <button class="btn btn-primary" onclick="submitEditFacility()"><i class="fas fa-save"></i> 保存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== 配置与常量 =====
+    const API_BASE_URL = 'http://localhost:3003/api';
+
+    // ===== 状态变量 =====
+    let currentUser = null;
+    let currentProject = null;
+    let currentBuilding = null;
+    let activeTab = 'control';
+    let projects = [];
+    let buildings = [];
+
+    // 将蛇形字段统一转为驼峰
+    function normalizeBuilding(b) {
+      if (!b) return b;
+      return {
+        ...b,
+        buildingType: b.buildingType ?? b.building_type ?? '',
+        buildingName: b.buildingName ?? b.building_name ?? '',
+        floorArea: b.floorArea ?? b.floor_area ?? null,
+        isWithinOneYear: b.isWithinOneYear ?? b.is_within_one_year ?? false,
+        completionDate: b.completionDate ?? b.completion_date ?? null,
+      };
+    }
+
+    // 自然排序（处理 "2.1" < "10.1" 的字符串排序问题）
+    function sortByClauseNumber(arr) {
+      return arr.sort((a, b) => {
+        const aStr = (a.clauseCode || a.clauseNumber || '').toString();
+        const bStr = (b.clauseCode || b.clauseNumber || '').toString();
+        return aStr.localeCompare(bStr, undefined, { numeric: true, sensitivity: 'base' });
+      });
+    }
+
+    // ===== 初始化 =====
+    document.addEventListener('DOMContentLoaded', async () => {
+      await checkAuth();
+      setupEventListeners();
+      // 从项目管理页面传入的项目ID，直接加载
+      const selectedProjectId = localStorage.getItem('selectedProjectId');
+      if (selectedProjectId) {
+        localStorage.removeItem('selectedProjectId');
+        await initProject(selectedProjectId);
+      } else {
+        showNoProjectTip();
+      }
+    });
+
+    async function checkAuth() {
+      const token = localStorage.getItem('authToken');
+      if (!token) {
+        window.location.href = 'index.html';
+        return;
+      }
+      try {
+        const res = await apiFetch('/auth/me');
+        if (res.code === 200) {
+          currentUser = res.data;
+          document.getElementById('userInfo').textContent = currentUser?.realName || currentUser?.username || '用户';
+        } else {
+          window.location.href = 'index.html';
+        }
+      } catch (e) {
+        window.location.href = 'index.html';
+      }
+    }
+
+    // ===== 折叠功能 =====
+    function toggleSection(contentId, arrowId) {
+      const content = document.getElementById(contentId);
+      const arrow = document.getElementById(arrowId);
+      if (!content) return;
+      const isHidden = content.style.display === 'none';
+      content.style.display = isHidden ? 'block' : 'none';
+      if (arrow) {
+        arrow.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(-90deg)';
+      }
+    }
+
+    function setupEventListeners() {
+      document.getElementById('logoutBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('authToken');
+        window.location.href = 'index.html';
+      });
+      // ESC 关闭侧边栏
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSidebar(); });
+      // 窗口宽度变化时关闭侧边栏
+      window.addEventListener('resize', () => { if (window.innerWidth > 768) closeSidebar(); });
+      // 左滑手势关闭抽屉
+      let touchStartX = 0;
+      document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+      document.addEventListener('touchend', e => {
+        const diff = touchStartX - e.changedTouches[0].clientX;
+        if (diff > 80 && window.innerWidth <= 768) closeSidebar();
+      });
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('mainSidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('show');
+    }
+
+    function closeSidebar() {
+      const sidebar = document.getElementById('mainSidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      sidebar.classList.remove('open');
+      overlay.classList.remove('show');
+    }
+
+    function switchPage(page) {
+      closeSidebar();
+      if (page === 'projects') {
+        window.location.href = 'index.html?page=projects';
+      } else if (page === 'home') {
+        window.location.href = 'index.html';
+      } else if (page === 'reports') {
+        window.location.href = 'index.html?page=reports';
+      }
+    }
+
+    // ===== API 请求 =====
+    async function apiFetch(endpoint, method = 'GET', body = null) {
+      const options = {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('authToken')}`
+        }
+      };
+      if (body) options.body = JSON.stringify(body);
+      const res = await fetch(`${API_BASE_URL}${endpoint}`, options);
+      return res.json();
+    }
+
+    // 通过projectId直接加载项目并进入评价（不再依赖项目选择器）
+    async function initProject(projectId) {
+      try {
+        const res = await apiFetch(`/projects/${projectId}`);
+        if (res.code === 200) {
+          currentProject = res.data;
+          projects = [currentProject]; // 缓存当前项目
+          // 更新header显示项目名称
+          document.getElementById('headerProjectName').innerHTML =
+            `<span style="color:#6b7280;">正在评价：</span><strong>${currentProject.projectName}</strong> <span style="font-size:12px;color:#9ca3af;">(${currentProject.projectCode})</span>`;
+          document.getElementById('noProjectTip').style.display = 'none';
+          await loadBuildings(projectId);
+        } else {
+          showNoProjectTip();
+          showToast(res.message || '加载项目失败', 'error');
+        }
+      } catch (e) {
+        showNoProjectTip();
+        showToast('加载项目失败', 'error');
+      }
+    }
+
+    function showNoProjectTip() {
+      currentProject = null;
+      const tipEl = document.getElementById('noProjectTip');
+      if (tipEl) tipEl.style.display = 'block';
+      document.getElementById('buildingSelectorArea').style.display = 'none';
+      document.getElementById('evaluationContent').style.display = 'none';
+    }
+
+    async function loadBuildings(projectId) {
+      if (!projectId || projectId === 'undefined') {
+        console.warn('loadBuildings: invalid projectId', projectId);
+        return;
+      }
+      try {
+        const res = await apiFetch(`/projects/${projectId}/buildings`);
+        if (res.code === 200) {
+          buildings = (res.data || []).map(normalizeBuilding);
+          renderBuildingSelector();
+          document.getElementById('buildingSelectorArea').style.display = 'block';
+          // 如果只有一个建筑，自动选择
+          if (buildings.length === 1) {
+            await selectBuilding(buildings[0].id);
+          }
+        }
+      } catch (e) {
+        showToast('加载建筑失败', 'error');
+      }
+    }
+
+    function renderBuildingSelector() {
+      const container = document.getElementById('buildingSelector');
+      if (buildings.length === 0) {
+        container.innerHTML = '<span style="color: #9ca3af;">该项目暂无建筑</span>';
+        return;
+      }
+      container.innerHTML = buildings.map(b => `
+        <button class="building-btn ${currentBuilding?.id === b.id ? 'active' : ''}" 
+                onclick="selectBuilding('${b.id}')">
+          ${b.buildingName}
+        </button>
+      `).join('');
+    }
+
+    async function selectBuilding(buildingId) {
+      currentBuilding = buildings.find(b => b.id === buildingId);
+      renderBuildingSelector();
+      document.getElementById('evaluationContent').style.display = 'block';
+      closeSidebar();
+      await loadActiveTabContent();
+    }
+
+    // ===== 标签页切换 =====
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-item').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      event.target.closest('.tab-item').classList.add('active');
+      document.getElementById(tab + 'Tab').classList.add('active');
+      closeSidebar();
+      loadActiveTabContent();
+    }
+
+    async function loadActiveTabContent() {
+      if (!currentBuilding) return;
+      if (activeTab === 'control') await loadControlItems();
+      else if (activeTab === 'system') await loadSystemScores();
+      else if (activeTab === 'facility') await loadFacilities();
+    }
+
+    // ===== 控制项 =====
+    async function loadControlItems() {
+      const container = document.getElementById('controlList');
+      container.innerHTML = '<div class="empty-state"><span class="loading-spinner"></span><p>加载中...</p></div>';
+
+      try {
+        const res = await apiFetch(`/scores/control/${currentBuilding.id}`);
+        if (res.code !== 200) throw new Error(res.message);
+        const items = res.data.list || res.data || [];
+        sortByClauseNumber(items);
+
+        const completed = items.filter(i => i.checkResult).length;
+        document.getElementById('controlProgress').textContent = `${completed}/${items.length}`;
+
+        if (items.length === 0) {
+          container.innerHTML = '<div class="empty-state"><i class="fas fa-check-circle"></i><p>暂无控制项</p></div>';
+          return;
+        }
+
+        container.innerHTML = `
+          <div class="chapter-section">
+            <div class="chapter-section-header" onclick="toggleSection('ctrlContent', 'ctrlArrow')">
+              <i class="fas fa-check-square" style="color:#4f46e5;"></i>
+              <span>控制项核查</span>
+              <span class="chapter-section-badge">${completed}/${items.length}</span>
+              <i id="ctrlArrow" class="fas fa-chevron-down collapse-arrow" style="margin-left:auto;color:#9ca3af;transform:rotate(-90deg);"></i>
+            </div>
+            <div id="ctrlContent" class="chapter-section-content" style="display:none;">
+              ${items.map(item => `
+                <div class="control-item ${item.checkResult || 'pending'}" id="ctrl_${item.clauseId}">
+                  <div style="display:flex;align-items:flex-start;gap:12px;">
+                    <span class="control-item-code">${item.clauseCode || item.clauseNumber}</span>
+                    <div class="control-item-content">${item.itemContent || item.description}</div>
+                  </div>
+                  <div style="display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid #f3f4f6;">
+                    <button class="control-radio-btn ${item.checkResult === 'passed' ? 'selected-passed' : ''}" 
+                            onclick="saveControlCheck('${item.clauseId}', 'passed')">
+                      <i class="fas fa-check-circle"></i> 符合
+                    </button>
+                    <button class="control-radio-btn ${item.checkResult === 'failed' ? 'selected-failed' : ''}" 
+                            onclick="saveControlCheck('${item.clauseId}', 'failed')">
+                      <i class="fas fa-times-circle"></i> 不符合
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } catch (e) {
+        container.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-circle" style="color:#ef4444;"></i><p>加载失败: ${e.message}</p></div>`;
+      }
+    }
+
+    async function saveControlCheck(clauseId, result) {
+      try {
+        const res = await apiFetch(`/scores/control/${currentBuilding.id}`, 'POST', {
+          clauseId, checkResult: result
+        });
+        if (res.code === 200) {
+          showToast('已保存', 'success');
+          // 只更新当前项的UI，不重新加载整个列表，避免折叠状态丢失
+          const itemEl = document.getElementById(`ctrl_${clauseId}`);
+          if (itemEl) {
+            itemEl.classList.remove('passed', 'failed', 'pending');
+            itemEl.classList.add(result);
+          }
+          // 更新进度显示
+          const container = document.getElementById('controlList');
+          const items = container.querySelectorAll('.control-item');
+          const completed = [...items].filter(el => el.classList.contains('passed') || el.classList.contains('failed')).length;
+          document.getElementById('controlProgress').textContent = `${completed}/${items.length}`;
+          // 自动更新项目状态（从 draft 变为 scoring）
+          await autoUpdateProjectStatus();
+        } else {
+          showToast(res.message || '保存失败', 'error');
+        }
+      } catch (e) {
+        showToast('保存失败', 'error');
+      }
+    }
+
+    // 自动更新项目状态（从 draft 变为 scoring）
+    async function autoUpdateProjectStatus() {
+      if (!currentProject?.projectId) return;
+      const currentStatus = currentProject.status || 'draft';
+      if (currentStatus === 'draft') {
+        try {
+          const res = await apiFetch(`/projects/${currentProject.projectId}/status`, 'PATCH', { status: 'scoring' });
+          if (res.code === 200) {
+            currentProject.status = 'scoring';
+            showToast('项目状态已自动更新为"评分中"', 'info');
+          }
+        } catch (e) {
+          console.error('自动更新项目状态失败:', e);
+        }
+      }
+    }
+
+    // ===== 系统评分 =====
+    async function loadSystemScores() {
+      const container = document.getElementById('systemList');
+      container.innerHTML = '<div class="empty-state"><span class="loading-spinner"></span><p>加载中...</p></div>';
+
+      try {
+        const res = await apiFetch(`/scores/system/${currentBuilding.id}`);
+        if (res.code !== 200) throw new Error(res.message);
+        const items = res.data.dimensions?.flatMap(d => d.items) || res.data.list || [];
+        sortByClauseNumber(items);
+
+        const scored = items.filter(i => i.score !== null).length;
+        document.getElementById('systemProgress').textContent = `${scored}/${items.length}`;
+
+        if (items.length === 0) {
+          container.innerHTML = '<div class="empty-state"><i class="fas fa-star"></i><p>暂无系统评分项</p></div>';
+          return;
+        }
+
+        // 计算系统分总分
+        const applicableItems = items.filter(i => i.isApplicable !== false);
+        const actualSum = applicableItems.reduce((sum, i) => sum + (parseFloat(i.score) || 0), 0);
+        const maxSum = applicableItems.reduce((sum, i) => sum + (parseFloat(i.maxScore) || 0), 0);
+        const systemScore = maxSum > 0 ? (actualSum / maxSum) * 100 : 0;
+
+        container.innerHTML = `
+          <div class="chapter-section">
+            <div class="chapter-section-header" onclick="toggleSection('sysContent', 'sysArrow')">
+              <i class="fas fa-star" style="color:#f59e0b;"></i>
+              <span>系统评分</span>
+              <span class="chapter-section-badge">${scored}/${items.length}</span>
+              <span style="margin-left:auto;margin-right:12px;font-size:13px;font-weight:600;color:#4f46e5;">
+                系统分 S: ${systemScore.toFixed(2)}分
+              </span>
+              <i id="sysArrow" class="fas fa-chevron-down collapse-arrow" style="color:#9ca3af;transform:rotate(-90deg);"></i>
+            </div>
+            <div id="sysContent" class="chapter-section-content" style="display:none;">
+              ${items.map(item => `
+                <div class="score-item ${item.score !== null ? 'scored' : ''} ${!item.isApplicable ? 'not-applicable' : ''}" id="sys_${item.clauseId}">
+                  <div style="display:flex;align-items:flex-start;gap:10px;">
+                    <div style="flex:1;">
+                      <span class="score-item-code">${item.clauseCode || item.clauseNumber}</span>
+                      <div class="score-item-text">${item.itemContent || item.description}</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                      <input type="number" class="score-number-input" 
+                             value="${item.score !== null ? item.score : ''}"
+                             min="0" max="${item.maxScore}" step="0.5"
+                             ${!item.isApplicable ? 'disabled' : ''}
+                             onchange="saveSystemScore('${item.clauseId}', this.value, ${item.maxScore})">
+                      <span style="font-size:12px;color:#9ca3af;">/${item.maxScore}</span>
+                      <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:#9ca3af;cursor:pointer;white-space:nowrap;">
+                        <input type="checkbox" ${!item.isApplicable ? 'checked' : ''}
+                               onchange="toggleSystemNA('${item.clauseId}', this.checked, ${item.maxScore})">
+                        不适用
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } catch (e) {
+        container.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-circle" style="color:#ef4444;"></i><p>加载失败: ${e.message}</p></div>`;
+      }
+    }
+
+    async function saveSystemScore(clauseId, value, maxScore) {
+      const score = parseFloat(value);
+      if (isNaN(score) || score < 0) {
+        showToast('评分须为非负数', 'warning');
+        return;
+      }
+      if (score > maxScore) {
+        showToast(`不能超过 ${maxScore} 分`, 'warning');
+        return;
+      }
+      try {
+        const res = await apiFetch(`/scores/system/${currentBuilding.id}`, 'POST', {
+          clauseId, score, isApplicable: true
+        });
+        if (res.code === 200) {
+          showToast('评分已保存', 'success');
+          // 只更新当前项的UI，不重新加载整个列表
+          const itemEl = document.getElementById(`sys_${clauseId}`);
+          if (itemEl) {
+            itemEl.classList.remove('not-applicable');
+            if (score !== null && !isNaN(score)) {
+              itemEl.classList.add('scored');
+            }
+          }
+          // 更新进度和系统分显示
+          updateSystemProgress();
+          // 自动更新项目状态（从 draft 变为 scoring）
+          await autoUpdateProjectStatus();
+        } else {
+          showToast(res.message || '保存失败', 'error');
+        }
+      } catch (e) {
+        showToast('保存失败', 'error');
+      }
+    }
+
+    // 更新系统评分进度和系统分显示（不重新加载整个列表）
+    async function updateSystemProgress() {
+      try {
+        const res = await apiFetch(`/scores/system/${currentBuilding.id}`);
+        if (res.code !== 200) return;
+        const items = res.data.dimensions?.flatMap(d => d.items) || res.data.list || [];
+        
+        const scored = items.filter(i => i.score !== null).length;
+        document.getElementById('systemProgress').textContent = `${scored}/${items.length}`;
+        
+        // 更新系统分显示
+        const applicableItems = items.filter(i => i.isApplicable !== false);
+        const actualSum = applicableItems.reduce((sum, i) => sum + (parseFloat(i.score) || 0), 0);
+        const maxSum = applicableItems.reduce((sum, i) => sum + (parseFloat(i.maxScore) || 0), 0);
+        const systemScore = maxSum > 0 ? (actualSum / maxSum) * 100 : 0;
+        
+        const sysHeader = document.querySelector('#sysContent')?.previousElementSibling;
+        if (sysHeader) {
+          const scoreSpan = sysHeader.querySelector('span[style*="font-weight:600"]');
+          if (scoreSpan) {
+            scoreSpan.textContent = `系统分 S: ${systemScore.toFixed(2)}分`;
+          }
+        }
+      } catch (e) {
+        // 静默失败，不影响主流程
+      }
+    }
+
+    async function toggleSystemNA(clauseId, isNA, maxScore) {
+      const itemEl = document.getElementById(`sys_${clauseId}`);
+      const input = itemEl?.querySelector('input[type="number"]');
+      if (isNA) {
+        // 标记为不适用
+        if (input) input.disabled = true;
+        try {
+          const res = await apiFetch(`/scores/system/${currentBuilding.id}`, 'POST', {
+            clauseId, score: 0, isApplicable: false
+          });
+          if (res.code === 200) {
+            showToast('已标记为不适用', 'info');
+            // 只更新当前项的UI
+            if (itemEl) {
+              itemEl.classList.add('not-applicable');
+              itemEl.classList.remove('scored');
+            }
+            if (input) input.value = '';
+            updateSystemProgress();
+          } else {
+            showToast(res.message || '保存失败', 'error');
+            if (input) input.disabled = false;
+          }
+        } catch (e) {
+          showToast('保存失败', 'error');
+          if (input) input.disabled = false;
+        }
+      } else {
+        // 取消不适用：恢复为适用状态
+        try {
+          const res = await apiFetch(`/scores/system/${currentBuilding.id}`, 'POST', {
+            clauseId, isApplicable: true
+          });
+          if (res.code === 200) {
+            showToast('已取消不适用，请输入分数', 'info');
+            // 只更新当前项的UI
+            if (itemEl) {
+              itemEl.classList.remove('not-applicable');
+            }
+            if (input) input.disabled = false;
+            updateSystemProgress();
+          } else {
+            showToast(res.message || '保存失败', 'error');
+          }
+        } catch (e) {
+          showToast('保存失败', 'error');
+        }
+      }
+    }
+
+    // ===== 设施评分 =====
+    async function loadFacilities() {
+      const container = document.getElementById('facilityList');
+      container.innerHTML = '<div class="empty-state"><span class="loading-spinner"></span><p>加载中...</p></div>';
+
+      try {
+        const res = await apiFetch(`/scores/facilities/${currentBuilding.id}`);
+        if (res.code !== 200) throw new Error(res.message);
+        const { list, total } = res.data;
+
+        const categoryNames = {
+          access_passage: '无障碍通道', wheelchair_ramp: '轮椅坡道', access_entrance: '无障碍出入口',
+          access_elevator: '无障碍电梯', door: '无障碍门', tactile_path: '盲道',
+          public_toilet: '无障碍卫生间', accessible_toilet: '无障碍坐便器',
+          public_bathroom: '无障碍浴室（公用）', accessible_bathroom: '无障碍浴室（私用）',
+          wheelchair_seat: '轮椅席位', bedroom: '无障碍客房', other_passage: '其他通行设施'
+        };
+
+        if (list.length === 0) {
+          container.innerHTML = '<div class="empty-state"><i class="fas fa-cube"></i><p>尚未添加设施</p></div>';
+          return;
+        }
+
+        container.innerHTML = '';
+        for (const f of list) {
+          const catName = categoryNames[f.categoryCode] || f.categoryCode;
+          const fRes = await apiFetch(`/scores/facility-scores/${f.facilityId}`);
+          const fScored = fRes.code === 200 ? fRes.data.scoredItems : 0;
+          const fTotal = fRes.code === 200 ? fRes.data.totalItems : 0;
+          const fPct = fTotal > 0 ? Math.round(fScored / fTotal * 100) : 0;
+
+          container.innerHTML += `
+            <div class="facility-card" id="fc_${f.facilityId}">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div style="flex:1;">
+                  <div class="facility-name">${f.facilityName}</div>
+                  <div style="font-size:12px;color:#6b7280;margin-top:4px;">
+                    <span class="badge badge-blue">${catName}</span>
+                    ${f.location ? `<span style="margin-left:8px;"><i class="fas fa-map-marker-alt"></i> ${f.location}</span>` : ''}
+                  </div>
+                  <div style="margin-top:10px;">
+                    <div style="display:flex;justify-content:space-between;font-size:12px;color:#6b7280;margin-bottom:4px;">
+                      <span>评分进度</span>
+                      <span>${fScored}/${fTotal}</span>
+                    </div>
+                    <div class="progress-bar"><div class="progress-fill ${fPct>=100?'green':''}" style="width:${fPct}%"></div></div>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px;margin-left:16px;">
+                  <button class="btn btn-sm" style="background:#f3f4f6;color:#374151;border:1px solid #e5e7eb;" onclick="openEditFacilityModal('${f.facilityId}','${(f.facilityName||'').replace(/'/g,"\\'")}','${(f.location||'').replace(/'/g,"\\'")}','${((f.specification||f.areaName||'')).replace(/'/g,"\\'")}')">
+                    <i class="fas fa-pen" style="font-size:11px;"></i> 编辑
+                  </button>
+                  <button class="btn btn-primary btn-sm" onclick="toggleFacilityPanel('${f.facilityId}')">
+                    <i class="fas fa-edit"></i> 评分
+                  </button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteFacility('${f.facilityId}', '${f.facilityName}')">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+              <div id="facPanel_${f.facilityId}" class="hidden" style="margin-top:12px;"></div>
+            </div>
+          `;
+        }
+      } catch (e) {
+        container.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-circle" style="color:#ef4444;"></i><p>加载失败: ${e.message}</p></div>`;
+      }
+    }
+
+    async function toggleFacilityPanel(facilityId) {
+      const panel = document.getElementById(`facPanel_${facilityId}`);
+      if (!panel.classList.contains('hidden')) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.innerHTML = '<div style="text-align:center;padding:16px;"><span class="loading-spinner"></span></div>';
+      panel.classList.remove('hidden');
+
+      try {
+        const res = await apiFetch(`/scores/facility-scores/${facilityId}`);
+        if (res.code !== 200) throw new Error(res.message);
+        const { list } = res.data;
+        sortByClauseNumber(list);
+
+        let html = '<div class="facility-scores-panel">';
+        list.forEach(item => {
+          const maxScore = parseFloat(item.maxScore) || 0;
+          html += `
+            <div style="padding:10px 0;border-bottom:1px solid #e0e7ff;display:flex;align-items:flex-start;gap:12px;">
+              <div style="flex:1;">
+                <div style="font-size:12px;color:#6b7280;margin-bottom:2px;">${item.clauseCode}</div>
+                <div style="font-size:13px;color:#374151;line-height:1.5;">${item.itemContent}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <input type="number" class="score-number-input" style="width:70px;"
+                       id="fScore_${facilityId}_${item.clauseId}"
+                       value="${item.score !== null ? item.score : ''}"
+                       min="0" max="${maxScore}" step="0.5"
+                       ${!item.isApplicable ? 'disabled' : ''}
+                       onchange="saveFacilityScore('${facilityId}', '${item.clauseId}', this.value, ${maxScore})">
+                <span style="font-size:12px;color:#9ca3af;">/${maxScore}</span>
+                <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:#9ca3af;cursor:pointer;white-space:nowrap;">
+                  <input type="checkbox" ${!item.isApplicable ? 'checked' : ''}
+                         onchange="toggleFacilityNA('${facilityId}', '${item.clauseId}', this.checked)">
+                  不适用
+                </label>
+                ${item.score !== null ? '<i class="fas fa-check-circle" style="color:#10b981;font-size:14px;"></i>' : ''}
+              </div>
+            </div>
+          `;
+        });
+        html += '</div>';
+        panel.innerHTML = html;
+      } catch (e) {
+        panel.innerHTML = `<div style="padding:12px;color:#ef4444;">加载失败: ${e.message}</div>`;
+      }
+    }
+
+    async function saveFacilityScore(facilityId, clauseId, value, maxScore) {
+      if (value === '' || value === null || value === undefined) {
+        showToast('评分不能为空', 'warning');
+        return;
+      }
+      const score = parseFloat(value);
+      if (isNaN(score) || score < 0) {
+        showToast('评分须为非负数', 'warning');
+        return;
+      }
+      if (score > maxScore) {
+        showToast(`不能超过 ${maxScore} 分`, 'warning');
+        return;
+      }
+      try {
+        const res = await apiFetch(`/scores/facility-scores/${facilityId}`, 'POST', {
+          clauseId, score, isApplicable: true
+        });
+        if (res.code === 200) {
+          showToast('设施评分已保存', 'success');
+          // 添加保存标记
+          const input = document.getElementById(`fScore_${facilityId}_${clauseId}`);
+          if (input) {
+            const parent = input.closest('div');
+            if (!parent.querySelector('.fa-check-circle')) {
+              parent.insertAdjacentHTML('beforeend', '<i class="fas fa-check-circle" style="color:#10b981;font-size:14px;"></i>');
+            }
+          }
+        } else {
+          showToast(res.message || '保存设施数据发生错误', 'error');
+        }
+      } catch (e) {
+        showToast('保存设施数据发生错误', 'error');
+      }
+    }
+
+    async function toggleFacilityNA(facilityId, clauseId, isNA) {
+      const input = document.getElementById(`fScore_${facilityId}_${clauseId}`);
+      if (input) input.disabled = isNA;
+      if (isNA) {
+        try {
+          const res = await apiFetch(`/scores/facility-scores/${facilityId}`, 'POST', {
+            clauseId, score: 0, isApplicable: false
+          });
+          if (res.code === 200) {
+            showToast('已标记为不适用', 'info');
+          }
+        } catch (e) {
+          showToast('保存失败', 'error');
+        }
+      }
+    }
+
+    async function deleteFacility(facilityId, name) {
+      if (!confirm(`确定删除设施"${name}"及其所有评分记录？`)) return;
+      try {
+        const res = await apiFetch(`/scores/facilities/${facilityId}`, 'DELETE');
+        if (res.code === 200) {
+          showToast('设施已删除', 'success');
+          await loadFacilities();
+        } else {
+          showToast(res.message || '删除失败', 'error');
+        }
+      } catch (e) {
+        showToast('删除失败', 'error');
+      }
+    }
+
+    // ===== 添加设施 =====
+    function openAddFacilityModal() {
+      document.getElementById('facilityCategory').value = '';
+      document.getElementById('facilityName').value = '';
+      document.getElementById('facilityLocation').value = '';
+      document.getElementById('facilityQuantity').value = '1';
+      document.getElementById('facilitySpec').value = '';
+      document.getElementById('addFacilityModal').classList.add('active');
+    }
+
+    function closeAddFacilityModal() {
+      document.getElementById('addFacilityModal').classList.remove('active');
+    }
+
+    function onFacilityCategoryChange() {
+      const code = document.getElementById('facilityCategory').value;
+      if (!code) return;
+      const nameMap = {
+        access_passage: '无障碍通道', wheelchair_ramp: '轮椅坡道', access_entrance: '无障碍出入口',
+        access_elevator: '无障碍电梯', door: '无障碍门', tactile_path: '盲道',
+        public_toilet: '无障碍卫生间', accessible_toilet: '无障碍坐便器',
+        public_bathroom: '无障碍浴室（公用）', accessible_bathroom: '无障碍浴室（私用）',
+        wheelchair_seat: '轮椅席位', bedroom: '无障碍客房', other_passage: '其他通行设施'
+      };
+      if (!document.getElementById('facilityName').value) {
+        document.getElementById('facilityName').value = nameMap[code] || '';
+      }
+    }
+
+    async function submitAddFacility() {
+      const categoryCode = document.getElementById('facilityCategory').value;
+      const facilityName = document.getElementById('facilityName').value.trim();
+      const location = document.getElementById('facilityLocation').value.trim();
+      const quantity = parseInt(document.getElementById('facilityQuantity').value) || 1;
+      const specification = document.getElementById('facilitySpec').value.trim();
+
+      if (!categoryCode || !facilityName) {
+        showToast('请填写设施类别和名称', 'warning');
+        return;
+      }
+
+      try {
+        const res = await apiFetch(`/scores/facilities/${currentBuilding.id}`, 'POST', {
+          categoryCode, facilityName, location, quantity, specification
+        });
+        if (res.code === 200) {
+          showToast('设施添加成功', 'success');
+          closeAddFacilityModal();
+          await loadFacilities();
+        } else {
+          showToast(res.message || '添加失败', 'error');
+        }
+      } catch (e) {
+        showToast('添加失败', 'error');
+      }
+    }
+
+    // ===== 编辑设施 =====
+    let editingFacilityId = null;
+    function openEditFacilityModal(facilityId, facilityName, location, specification) {
+      editingFacilityId = facilityId;
+      document.getElementById('editFacilityName').value = facilityName || '';
+      document.getElementById('editFacilityLocation').value = location || '';
+      document.getElementById('editFacilitySpec').value = specification || '';
+      document.getElementById('editFacilityModal').classList.add('active');
+    }
+    function closeEditFacilityModal() {
+      document.getElementById('editFacilityModal').classList.remove('active');
+      editingFacilityId = null;
+    }
+    async function submitEditFacility() {
+      if (!editingFacilityId) return;
+      const data = {
+        facilityName: document.getElementById('editFacilityName').value.trim(),
+        location: document.getElementById('editFacilityLocation').value.trim(),
+        specification: document.getElementById('editFacilitySpec').value.trim()
+      };
+      if (!data.facilityName) { showToast('请输入设施名称', 'warning'); return; }
+      try {
+        const res = await apiFetch(`/scores/facilities/${editingFacilityId}`, 'PUT', data);
+        if (res.code === 200) {
+          closeEditFacilityModal();
+          showToast('设施信息已更新', 'success');
+          await loadFacilities();
+        } else { showToast(res.message || '更新失败', 'error'); }
+      } catch (e) { showToast('更新失败', 'error'); }
+    }
+
+    // ===== 工具函数 =====
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toastContainer');
+      const icons = { success: 'check-circle', error: 'times-circle', info: 'info-circle', warning: 'exclamation-triangle' };
+      const colors = { success: '#10b981', error: '#ef4444', info: '#3b82f6', warning: '#f59e0b' };
+      toast.innerHTML = `<i class="fas fa-${icons[type]}" style="color:${colors[type]};font-size:18px;"></i><span>${message}</span>`;
+      toast.className = `toast ${type} show`;
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+  </script>
+</body>
+</html>

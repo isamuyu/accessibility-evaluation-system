@@ -1,0 +1,14 @@
+node_modules/
+.env
+*.log
+.DS_Store
+*.sqlite
+*.db
+dist/
+build/
+reports/
+backend/reports/
+frontend/dist/
+*.tgz
+*.tar.gz
+*.zip
