@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>设施模式评价 - 无障碍设施评价系统</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; }
+    .sidebar { width: 260px; background: #1a1f36; min-height: 100vh; position: fixed; left: 0; top: 0; z-index: 100; }
+    .sidebar-header { padding: 24px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .sidebar-logo { color: white; font-size: 18px; font-weight: 600; }
+    .sidebar-logo i { margin-right: 10px; color: #4f46e5; }
+    .nav-item { display: flex; align-items: center; padding: 14px 24px; color: #94a3b8; text-decoration: none; transition: all 0.2s; cursor: pointer; }
+    .nav-item:hover, .nav-item.active { background: rgba(79, 70, 229, 0.15); color: #a5b4fc; }
+    .nav-item.active { border-left: 3px solid #4f46e5; }
+    .nav-item i { width: 24px; margin-right: 12px; }
+    .main-content { margin-left: 260px; padding: 24px; min-height: 100vh; }
+    .header { background: white; padding: 16px 24px; border-radius: 12px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .card { background: white; border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .btn { padding: 9px 18px; border-radius: 8px; border: none; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: #4f46e5; color: white; }
+    .btn-primary:hover:not(:disabled) { background: #4338ca; }
+    .btn-secondary { background: #f3f4f6; color: #374151; border: 1px solid #e5e7eb; }
+    .btn-secondary:hover:not(:disabled) { background: #e5e7eb; }
+    .btn-success { background: #10b981; color: white; }
+    .btn-success:hover:not(:disabled) { background: #059669; }
+    .btn-danger { background: #ef4444; color: white; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 14px; }
+    .form-input { width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; outline: none; }
+    .form-input:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
+    .form-select { width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background: white; outline: none; }
+    .hidden { display: none !important; }
+    .progress-bar { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #4f46e5; border-radius: 4px; transition: width 0.4s; }
+    .progress-fill.green { background: #10b981; }
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: flex-start; padding-top: 40px; }
+    .modal.active { display: flex; }
+    .modal-content { background: white; border-radius: 12px; width: 90%; max-width: 800px; max-height: 85vh; overflow-y: auto; animation: slideIn 0.2s ease; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-header { padding: 16px 24px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: white; z-index: 10; }
+    .modal-body { padding: 24px; }
+    .modal-footer { padding: 16px 24px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: 12px; position: sticky; bottom: 0; background: white; }
+    .toast { position: fixed; top: 20px; right: 20px; z-index: 9999; background: white; border-radius: 10px; padding: 14px 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 10px; font-size: 14px; transform: translateX(120%); transition: transform 0.3s ease; max-width: 360px; }
+    .toast.show { transform: translateX(0); }
+    .toast.success { border-left: 4px solid #10b981; }
+    .toast.error { border-left: 4px solid #ef4444; }
+    .toast.info { border-left: 4px solid #3b82f6; }
+    .empty-state { text-align: center; padding: 48px 24px; color: #9ca3af; }
+    .empty-state i { font-size: 48px; margin-bottom: 16px; display: block; }
+    .building-selector { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    .building-btn { padding: 8px 16px; border-radius: 8px; border: 2px solid #e5e7eb; cursor: pointer; font-size: 13px; font-weight: 500; background: white; transition: all 0.2s; color: #374151; }
+    .building-btn:hover { border-color: #a5b4fc; }
+    .building-btn.active { border-color: #4f46e5; background: #eef2ff; color: #4f46e5; }
+    .loading-spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid #e5e7eb; border-top-color: #4f46e5; border-radius: 50%; animation: spin 0.6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .facility-layout { display: grid; grid-template-columns: 280px 1fr; gap: 24px; align-items: start; }
+    .category-list { background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden; }
+    .category-item { padding: 14px 16px; border-bottom: 1px solid #f3f4f6; cursor: pointer; transition: background 0.15s; }
+    .category-item:hover { background: #f9fafb; }
+    .category-item.active { background: #eef2ff; border-left: 3px solid #4f46e5; }
+    .category-name { font-size: 14px; font-weight: 600; color: #374151; }
+    .category-meta { font-size: 12px; color: #6b7280; margin-top: 4px; display: flex; justify-content: space-between; }
+    .category-progress { height: 4px; background: #e5e7eb; border-radius: 2px; margin-top: 8px; overflow: hidden; }
+    .category-progress-fill { height: 100%; background: #4f46e5; border-radius: 2px; transition: width 0.3s; }
+    .instance-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .instance-card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; cursor: pointer; transition: all 0.2s; }
+    .instance-card:hover { border-color: #c7d2fe; box-shadow: 0 2px 8px rgba(79,70,229,0.08); }
+    .instance-name { font-weight: 600; color: #1f2937; font-size: 15px; }
+    .instance-meta { font-size: 12px; color: #6b7280; margin-top: 4px; }
+    .add-instance-card { border: 2px dashed #d1d5db; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer; color: #6b7280; transition: all 0.2s; }
+    .add-instance-card:hover { border-color: #4f46e5; color: #4f46e5; background: #f5f3ff; }
+    .clause-item { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+    .clause-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .clause-code { font-size: 11px; font-weight: 600; color: #6b7280; background: #f3f4f6; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+    .clause-title { font-size: 14px; font-weight: 600; color: #1f2937; }
+    .clause-content { font-size: 13px; color: #4b5563; line-height: 1.6; margin-bottom: 12px; }
+    .option-btn { padding: 7px 14px; border-radius: 6px; border: 1px solid #d1d5db; cursor: pointer; font-size: 13px; background: white; transition: all 0.15s; position: relative; z-index: 1; }
+    .option-btn:hover { border-color: #4f46e5; }
+    .option-btn.selected-passed { background: #10b981; border-color: #10b981; color: white; }
+    .option-btn.selected-failed { background: #ef4444; border-color: #ef4444; color: white; }
+    .option-btn.selected-na { background: #9ca3af; border-color: #9ca3af; color: white; }
+    .clause-item { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-bottom: 12px; transition: all 0.2s; }
+    .clause-item.scored { border-left: 4px solid #10b981; background: #f0fdf4; }
+    .clause-item.partial { border-left: 4px solid #f59e0b; background: #fffbeb; }
+    .clause-item.unscored { border-left: 4px solid #d1d5db; }
+    .clause-status { font-size: 12px; font-weight: 600; margin-left: auto; display: flex; align-items: center; gap: 4px; }
+    .score-summary { margin-top: 10px; padding: 10px 12px; background: #f8faff; border-radius: 6px; font-size: 13px; color: #4b5563; }
+    .clause-options { display: flex; gap: 10px; flex-wrap: wrap; }
+    .sub-item-label { font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 8px; }
+    @media (max-width: 1024px) {
+      .sidebar { width: 64px; }
+      .sidebar-logo span, .nav-item span { display: none; }
+      .nav-item { justify-content: center; padding: 14px; }
+      .nav-item i { margin: 0; width: auto; }
+      .main-content { margin-left: 64px; }
+      .facility-layout { grid-template-columns: 220px 1fr; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); transition: transform 0.3s ease; width: 260px; }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-logo span, .nav-item span { display: inline; }
+      .nav-item { justify-content: flex-start; padding: 14px 24px; }
+      .main-content { margin-left: 0; padding: 16px; }
+      .facility-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toastContainer" class="toast" role="alert"></div>
+
+  <div id="app">
+    <aside class="sidebar" id="mainSidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-universal-access"></i> <span>无障碍评价系统</span></div>
+      </div>
+      <nav style="padding: 12px 0;">
+        <a class="nav-item" href="index.html"><i class="fas fa-home"></i> <span>首页概览</span></a>
+        <a class="nav-item" href="index.html?page=projects"><i class="fas fa-folder-open"></i> <span>项目管理</span></a>
+      </nav>
+      <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 20px; border-top: 1px solid rgba(255,255,255,0.08);">
+        <div style="color: #94a3b8; font-size: 13px;">
+          <div id="userInfo" style="font-weight:500;color:#e2e8f0;margin-bottom:10px;">加载中...</div>
+          <a href="#" onclick="logout(); return false;" style="color: #f87171; text-decoration: none; font-size:13px;"><i class="fas fa-sign-out-alt"></i> 退出登录</a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="header">
+        <div>
+          <h1 style="font-size: 18px; font-weight: 600; color: #1f2937;">设施模式评价</h1>
+          <p style="font-size: 13px; color: #6b7280; margin-top: 4px;" id="headerProjectName">按设施现场录入，完成后映射到Q维度</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div id="overallProgress" style="font-size:13px;color:#6b7280;">总进度 0%</div>
+          <button class="btn btn-success" onclick="mapToQDimension()"><i class="fas fa-exchange-alt"></i> 映射到Q维度</button>
+        </div>
+      </div>
+
+      <div id="noProjectTip" class="card">
+        <div class="empty-state"><i class="fas fa-folder-open"></i><p>请先通过项目管理选择一个项目</p></div>
+      </div>
+
+      <div id="evaluationContent" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <div style="font-size:14px;font-weight:600;color:#374151;"><i class="fas fa-building" style="margin-right:6px;color:#4f46e5;"></i>选择建筑</div>
+            <div id="buildingSelector" class="building-selector" style="margin-bottom:0;"></div>
+          </div>
+        </div>
+
+        <div class="facility-layout">
+          <div class="category-list" id="categoryList">
+            <div class="empty-state" style="padding:24px;"><span class="loading-spinner"></span><p>加载类别...</p></div>
+          </div>
+          <div>
+            <div class="card" id="instancePanel">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                <h3 style="font-size:16px;font-weight:600;color:#374151;" id="selectedCategoryTitle">请选择设施类别</h3>
+                <button class="btn btn-primary btn-sm" id="addInstanceBtn" onclick="openAddInstanceModal()" disabled><i class="fas fa-plus"></i> 添加设施</button>
+              </div>
+              <div id="instanceList"><div class="empty-state"><p>请选择左侧类别</p></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 添加设施实例弹窗 -->
+  <div id="addInstanceModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header"><h3 style="font-size:16px;font-weight:600;">添加设施实例</h3><button class="btn btn-sm btn-secondary" onclick="closeModal('addInstanceModal')"><i class="fas fa-times"></i></button></div>
+      <div class="modal-body">
+        <div class="form-group"><label class="form-label">设施名称 <span style="color:#ef4444;">*</span></label><input type="text" id="instanceName" class="form-input" placeholder="如：主入口自动门"></div>
+        <div class="form-group"><label class="form-label">位置</label><input type="text" id="instanceLocation" class="form-input" placeholder="如：一层大厅"></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('addInstanceModal')">取消</button><button class="btn btn-primary" onclick="submitAddInstance()">保存</button></div>
+    </div>
+  </div>
+
+  <!-- 评分弹窗 -->
+  <div id="scoreModal" class="modal">
+    <div class="modal-content" style="max-width:900px; display:flex; flex-direction:column;">
+      <div class="modal-header"><h3 style="font-size:16px;font-weight:600;" id="scoreModalTitle">设施评分</h3><button class="btn btn-sm btn-secondary" onclick="closeModal('scoreModal')"><i class="fas fa-times"></i></button></div>
+      <div class="modal-body" id="scoreModalBody" style="flex:1; overflow-y:auto;">
+        <div id="scoreSummary" class="card" style="margin-bottom:16px;padding:12px;"></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('scoreModal')">取消</button><button class="btn btn-primary" onclick="submitScores()"><i class="fas fa-save"></i> 保存评分</button></div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE_URL = 'http://localhost:3003/api';
+    let authToken = localStorage.getItem('authToken');
+    let currentUser = null;
+    let currentProject = null;
+    let currentBuilding = null;
+    let buildings = [];
+    let categories = [];
+    let selectedCategory = null;
+    let currentInstanceId = null;
+    let currentClauses = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (authToken) validateToken(); else window.location.href = 'index.html';
+    });
+
+    async function apiFetch(endpoint, method = 'GET', body = null) {
+      const opts = { method, headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` } };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch(API_BASE_URL + endpoint, opts);
+      return res.json();
+    }
+
+    async function validateToken() {
+      try {
+        const res = await apiFetch('/auth/me');
+        if (res.code === 200) { currentUser = res.data; document.getElementById('userInfo').textContent = currentUser.realName || currentUser.username; initPage(); }
+        else { window.location.href = 'index.html'; }
+      } catch { window.location.href = 'index.html'; }
+    }
+
+    function logout() { localStorage.removeItem('authToken'); window.location.href = 'index.html'; }
+
+    async function initPage() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const projectId = urlParams.get('projectId') || localStorage.getItem('selectedProjectId');
+      if (!projectId) { document.getElementById('noProjectTip').classList.remove('hidden'); return; }
+      await initProject(projectId);
+    }
+
+    async function initProject(projectId) {
+      try {
+        const res = await apiFetch('/projects/' + projectId);
+        if (res.code === 200) {
+          currentProject = res.data;
+          document.getElementById('headerProjectName').innerHTML = `<span style="color:#6b7280;">正在评价：</span><strong>${currentProject.projectName}</strong> <span style="font-size:12px;color:#9ca3af;">(${currentProject.projectCode})</span>`;
+          document.getElementById('noProjectTip').classList.add('hidden');
+          document.getElementById('evaluationContent').classList.remove('hidden');
+          await loadBuildings(projectId);
+        }
+      } catch { showToast('加载项目失败', 'error'); }
+    }
+
+    async function loadBuildings(projectId) {
+      try {
+        const res = await apiFetch('/projects/' + projectId + '/buildings');
+        if (res.code === 200) {
+          buildings = (res.data || []).map(b => ({ ...b, buildingName: b.buildingName || b.building_name || b.name, id: b.id || b.buildingId }));
+          renderBuildingSelector();
+          if (buildings.length === 1) await selectBuilding(buildings[0].id);
+        }
+      } catch { showToast('加载建筑失败', 'error'); }
+    }
+
+    function renderBuildingSelector() {
+      const container = document.getElementById('buildingSelector');
+      container.innerHTML = buildings.map(b => `<button class="building-btn ${currentBuilding?.id === b.id ? 'active' : ''}" onclick="selectBuilding('${b.id}')">${b.buildingName}</button>`).join('');
+    }
+
+    async function selectBuilding(buildingId) {
+      currentBuilding = buildings.find(b => b.id === buildingId);
+      renderBuildingSelector();
+      await loadCategories();
+      await loadProgress();
+    }
+
+    async function loadProgress() {
+      if (!currentBuilding) return;
+      try {
+        const res = await apiFetch('/facility-mode/progress/' + currentBuilding.id);
+        if (res.code === 200) {
+          const p = res.data;
+          document.getElementById('overallProgress').textContent = `总进度 ${p.progress}% (${p.checkedCount}/${p.totalClauses})`;
+        }
+      } catch {}
+    }
+
+    async function loadCategories() {
+      try {
+        const res = await apiFetch('/facility-mode/categories/' + currentBuilding.id);
+        if (res.code === 200) {
+          categories = res.data.categories;
+          renderCategoryList();
+          if (categories.length && !selectedCategory) selectCategory(categories[0].categoryCode);
+        }
+      } catch { showToast('加载类别失败', 'error'); }
+    }
+
+    function renderCategoryList() {
+      const container = document.getElementById('categoryList');
+      container.innerHTML = categories.map(cat => {
+        const pct = cat.totalClauses > 0 ? Math.round((cat.checkedCount / cat.totalClauses) * 100) : 0;
+        return `<div class="category-item ${selectedCategory?.categoryCode === cat.categoryCode ? 'active' : ''}" onclick="selectCategory('${cat.categoryCode}')">
+          <div class="category-name">${cat.categoryName}</div>
+          <div class="category-meta"><span>${cat.instanceCount} 个设施</span><span>${cat.checkedCount}/${cat.totalClauses}</span></div>
+          <div class="category-progress"><div class="category-progress-fill" style="width:${pct}%;"></div></div>
+        </div>`;
+      }).join('');
+    }
+
+    function selectCategory(categoryCode) {
+      selectedCategory = categories.find(c => c.categoryCode === categoryCode);
+      renderCategoryList();
+      document.getElementById('selectedCategoryTitle').textContent = selectedCategory.categoryName + ' (' + selectedCategory.chapter + ')';
+      document.getElementById('addInstanceBtn').disabled = false;
+      renderInstances();
+    }
+
+    function renderInstances() {
+      const container = document.getElementById('instanceList');
+      if (!selectedCategory) { container.innerHTML = '<div class="empty-state"><p>请选择左侧类别</p></div>'; return; }
+      const instances = selectedCategory.instances || [];
+      let html = '<div class="instance-grid">';
+      html += `<div class="add-instance-card" onclick="openAddInstanceModal()"><i class="fas fa-plus" style="font-size:24px;"></i><span>添加设施</span></div>`;
+      for (const inst of instances) {
+        html += `<div class="instance-card" onclick="openScoreModal('${inst.id}', '${escapeAttr(inst.name)}')">
+          <div style="display:flex;justify-content:space-between;align-items:start;">
+            <div class="instance-name">${inst.name}</div>
+            <button class="btn btn-sm btn-danger" onclick="event.stopPropagation();deleteInstance('${inst.id}')"><i class="fas fa-trash"></i></button>
+          </div>
+          ${inst.location ? `<div class="instance-meta"><i class="fas fa-map-marker-alt"></i> ${inst.location}</div>` : ''}
+          <div class="instance-meta">已评 ${inst.checkCount} 项</div>
+        </div>`;
+      }
+      html += '</div>';
+      container.innerHTML = html;
+    }
+
+    function openAddInstanceModal() {
+      if (!selectedCategory) return showToast('请先选择类别', 'warning');
+      document.getElementById('instanceName').value = selectedCategory.categoryName;
+      document.getElementById('instanceLocation').value = '';
+      document.getElementById('addInstanceModal').classList.add('active');
+      document.getElementById('instanceName').select();
+    }
+
+    async function submitAddInstance() {
+      const name = document.getElementById('instanceName').value.trim();
+      const location = document.getElementById('instanceLocation').value.trim();
+      if (!name) return showToast('请输入设施名称', 'error');
+      try {
+        const res = await apiFetch('/facility-mode/instances', 'POST', { buildingId: currentBuilding.id, categoryCode: selectedCategory.categoryCode, instanceName: name, location });
+        if (res.code === 200) { closeModal('addInstanceModal'); showToast('添加成功', 'success'); await loadCategories(); selectCategory(selectedCategory.categoryCode); }
+        else showToast(res.message || '添加失败', 'error');
+      } catch { showToast('添加失败', 'error'); }
+    }
+
+    async function deleteInstance(instanceId) {
+      if (!confirm('确定删除该设施实例？')) return;
+      try {
+        const res = await apiFetch('/facility-mode/instances/' + instanceId, 'DELETE');
+        if (res.code === 200) { showToast('删除成功', 'success'); await loadCategories(); selectCategory(selectedCategory.categoryCode); }
+        else showToast(res.message || '删除失败', 'error');
+      } catch { showToast('删除失败', 'error'); }
+    }
+
+    async function openScoreModal(instanceId, instanceName) {
+      currentInstanceId = instanceId;
+      document.getElementById('scoreModalTitle').textContent = '评分：' + instanceName;
+      try {
+        const res = await apiFetch('/facility-mode/instances/' + instanceId + '/clauses');
+        if (res.code === 200) {
+          currentClauses = res.data.clauses;
+          renderScoreForm();
+          document.getElementById('scoreModal').classList.add('active');
+          document.getElementById('scoreModalBody').scrollTop = 0;
+        }
+      } catch { showToast('加载条款失败', 'error'); }
+    }
+
+    function renderScoreForm() {
+      const container = document.getElementById('scoreModalBody');
+      container.innerHTML = currentClauses.map((c, idx) => renderClause(c, idx)).join('');
+      updateScoreSummary();
+    }
+
+    function updateScoreSummary() {
+      const container = document.getElementById('scoreSummary');
+      if (!container) return;
+      let scored = 0, total = currentClauses.length, totalScore = 0, maxScore = 0;
+      for (const c of currentClauses) {
+        const actual = computeClauseScore(c);
+        const isScored = isClauseScored(c);
+        if (isScored) scored++;
+        totalScore += actual;
+        maxScore += parseFloat(c.maxScore) || 0;
+      }
+      container.innerHTML = `
+        <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+          <span style="font-weight:600;color:#374151;">条款进度: ${scored}/${total}</span>
+          <div class="progress-bar" style="flex:1;min-width:120px;height:8px;"><div class="progress-fill ${scored === total ? 'green' : ''}" style="width:${total > 0 ? (scored/total*100) : 0}%;"></div></div>
+          <span style="color:#6b7280;">得分: <strong style="color:#4f46e5;">${totalScore.toFixed(1)}</strong> / ${maxScore.toFixed(1)}</span>
+        </div>`;
+    }
+
+    function isClauseScored(clause) {
+      const sel = getSelection(clause._index ?? currentClauses.indexOf(clause));
+      if (clause.scoreType === 'boolean') return !!sel.status;
+      if (clause.scoreType === 'single_choice') return sel.optionIndex !== undefined && sel.optionIndex >= 0;
+      if (clause.scoreType === 'multiple') return !!(sel.subItems && sel.subItems.length);
+      return false;
+    }
+
+    function computeClauseScore(clause) {
+      const sel = getSelection(clause._index ?? currentClauses.indexOf(clause));
+      if (clause.scoreType === 'boolean') {
+        if (sel.status === 'passed') return parseFloat(clause.maxScore) || 0;
+        if (sel.status === 'na') return 0;
+        return 0;
+      }
+      if (clause.scoreType === 'single_choice') {
+        const opt = clause.scoreOptions?.options?.[sel.optionIndex];
+        return opt ? parseFloat(opt.score) : 0;
+      }
+      if (clause.scoreType === 'multiple') {
+        let sum = 0;
+        const subs = clause.scoreOptions?.subItems || [];
+        for (const s of (sel.subItems || [])) {
+          const sub = subs[s.subIndex];
+          const opt = sub?.options?.[s.optionIndex];
+          if (opt) sum += parseFloat(opt.score);
+        }
+        return sum;
+      }
+      return 0;
+    }
+
+    function renderClause(clause, idx) {
+      clause._index = idx;
+      let optionsHtml = '';
+      const saved = clause.check?.selectedOption;
+      const sel = getSelection(idx);
+      const isScored = isClauseScored({ ...clause, _index: idx });
+      let statusHtml = '';
+      if (clause.scoreType === 'boolean') {
+        const status = sel.status || saved?.status || 'failed';
+        optionsHtml = `<div class="clause-options">
+          <button type="button" class="option-btn ${status === 'passed' ? 'selected-passed' : ''}" onclick="selectBoolean(${idx}, 'passed')">✓ 通过</button>
+          <button type="button" class="option-btn ${status === 'failed' ? 'selected-failed' : ''}" onclick="selectBoolean(${idx}, 'failed')">✗ 不通过</button>
+          <button type="button" class="option-btn ${status === 'na' ? 'selected-na' : ''}" onclick="selectBoolean(${idx}, 'na')">— 不参评</button>
+        </div>`;
+        statusHtml = getStatusBadge(status);
+      } else if (clause.scoreType === 'single_choice' && clause.scoreOptions?.options) {
+        const selected = sel.optionIndex ?? saved?.optionIndex ?? -1;
+        optionsHtml = `<div class="clause-options">` + clause.scoreOptions.options.map((opt, i) =>
+          `<button type="button" class="option-btn ${selected === i ? 'selected-passed' : ''}" onclick="selectSingle(${idx}, ${i})">${selected === i ? '✓ ' : ''}${escapeHtml(opt.label)} (+${opt.score}分)</button>`
+        ).join('') + `</div>`;
+        const selectedOpt = clause.scoreOptions.options[selected];
+        statusHtml = selectedOpt ? `<span style="color:#10b981;">已选 +${selectedOpt.score}分</span>` : '<span style="color:#9ca3af;">未选择</span>';
+      } else if (clause.scoreType === 'multiple' && clause.scoreOptions?.subItems) {
+        let sum = 0;
+        optionsHtml = clause.scoreOptions.subItems.map((sub, sIdx) => {
+          const currentSel = sel.subItems?.find(s => s.subIndex === sIdx)?.optionIndex ?? -1;
+          const subOptions = (sub.options || []).map((opt, oIdx) => {
+            const selected = currentSel === oIdx;
+            if (selected) sum += parseFloat(opt.score);
+            return `<button type="button" class="option-btn ${selected ? 'selected-passed' : ''}" onclick="selectMultiple(${idx}, ${sIdx}, ${oIdx})">${selected ? '✓ ' : ''}${escapeHtml(opt.label)} (+${opt.score}分)</button>`;
+          }).join('');
+          return `<div class="sub-item"><div class="sub-item-label">${escapeHtml(sub.label)}</div><div class="clause-options">${subOptions}</div></div>`;
+        }).join('');
+        statusHtml = `<span style="color:#10b981;">已得 ${sum.toFixed(1)} 分</span>`;
+      }
+      let scoreSummary = '';
+      if (clause.scoreType !== 'boolean') {
+        const actual = computeClauseScore({ ...clause, _index: idx });
+        scoreSummary = `<div class="score-summary">本项得分: <strong>${actual.toFixed(1)}</strong> / ${clause.maxScore || 0}</div>`;
+      }
+      const stateClass = isScored ? (clause.scoreType === 'multiple' && computeClauseScore({ ...clause, _index: idx }) < parseFloat(clause.maxScore || 0) ? 'partial' : 'scored') : 'unscored';
+      return `<div class="clause-item ${stateClass}" data-idx="${idx}">
+        <div class="clause-header"><span class="clause-code">${escapeHtml(clause.standardClauseNumber || clause.clauseNumber)}</span><span class="badge ${clause.clauseType === 'control' ? 'badge-red' : clause.clauseType === 'system' ? 'badge-purple' : 'badge-blue'}">${clause.clauseType}</span><div class="clause-status">${statusHtml}</div></div>
+        <div class="clause-title">${escapeHtml(clause.title)}</div>
+        <div class="clause-content">${escapeHtml(clause.content).replace(/\n/g, '<br>')}</div>
+        ${optionsHtml}
+        ${scoreSummary}
+        <div class="form-group" style="margin-top:12px;margin-bottom:0;"><textarea class="form-textarea" id="notes_${idx}" placeholder="备注（可选）" style="min-height:60px;">${escapeHtml(clause.check?.notes || '')}</textarea></div>
+      </div>`;
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'passed') return '<span style="color:#10b981;"><i class="fas fa-check-circle"></i> 通过</span>';
+      if (status === 'failed') return '<span style="color:#ef4444;"><i class="fas fa-times-circle"></i> 不通过</span>';
+      if (status === 'na') return '<span style="color:#6b7280;"><i class="fas fa-minus-circle"></i> 不参评</span>';
+      return '<span style="color:#9ca3af;">未评分</span>';
+    }
+
+    function getSelection(idx) {
+      const clause = currentClauses[idx];
+      if (!clause._selection) {
+        clause._selection = clause.check?.selectedOption ? JSON.parse(JSON.stringify(clause.check.selectedOption)) : {};
+      }
+      return clause._selection;
+    }
+
+    function selectBoolean(idx, status) {
+      getSelection(idx).status = status;
+      renderScoreForm();
+    }
+
+    function selectSingle(idx, optionIndex) {
+      getSelection(idx).optionIndex = optionIndex;
+      renderScoreForm();
+    }
+
+    function selectMultiple(idx, subIndex, optionIndex) {
+      const sel = getSelection(idx);
+      if (!sel.subItems) sel.subItems = [];
+      const existing = sel.subItems.find(s => s.subIndex === subIndex);
+      if (existing && existing.optionIndex === optionIndex) {
+        sel.subItems = sel.subItems.filter(s => s.subIndex !== subIndex);
+      } else if (existing) {
+        existing.optionIndex = optionIndex;
+      } else {
+        sel.subItems.push({ subIndex, optionIndex });
+      }
+      renderScoreForm();
+    }
+
+    async function submitScores() {
+      if (!currentInstanceId) return;
+      const checks = currentClauses.map((c, idx) => {
+        const sel = getSelection(idx) || {};
+        let status = 'failed';
+        if (c.scoreType === 'boolean') status = sel.status || 'failed';
+        else if (c.scoreType === 'single_choice') status = (sel.optionIndex !== undefined && sel.optionIndex >= 0) ? 'passed' : 'failed';
+        else if (c.scoreType === 'multiple') status = (sel.subItems && sel.subItems.length) ? 'passed' : 'failed';
+        return { clauseId: c.clauseId, status, selectedOption: sel, notes: document.getElementById('notes_' + idx).value.trim(), photoUrls: [] };
+      });
+      try {
+        const res = await apiFetch('/facility-mode/instances/' + currentInstanceId + '/checks', 'POST', { checks });
+        if (res.code === 200) { closeModal('scoreModal'); showToast('评分保存成功', 'success'); await loadCategories(); selectCategory(selectedCategory.categoryCode); await loadProgress(); }
+        else showToast(res.message || '保存失败', 'error');
+      } catch { showToast('保存失败', 'error'); }
+    }
+
+    async function mapToQDimension() {
+      if (!currentBuilding) return showToast('请先选择建筑', 'error');
+      if (!confirm('映射将把设施模式的评分结果写入Q维度表。是否继续？')) return;
+      try {
+        const res = await apiFetch('/facility-mode/map/' + currentBuilding.id, 'POST');
+        if (res.code === 200) { showToast(`映射成功：设施${res.data.facilities}个，评分${res.data.facilityScores}条，控制项${res.data.controlChecks}条，系统分${res.data.scoreItems}条`, 'success'); }
+        else showToast(res.message || '映射失败', 'error');
+      } catch { showToast('映射失败', 'error'); }
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    function showToast(message, type = 'info') {
+      const el = document.getElementById('toastContainer');
+      el.className = 'toast ' + type;
+      el.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i><span>${message}</span>`;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 3000);
+    }
+
+    function escapeAttr(str) {
+      return (str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\n/g, ' ');
+    }
+
+    function escapeHtml(str) {
+      return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>

@@ -1878,6 +1878,9 @@
                   <button class="btn btn-secondary btn-sm" onclick="goToTypeEval('${p.projectId}')" title="分类模式评价">
                     <i class="fas fa-clipboard-check"></i> 分类评价
                   </button>
+                  <button class="btn btn-sm" style="background:#eef2ff;color:#4f46e5;border:1px solid #c7d2fe;" onclick="goToFacilityEval('${p.projectId}')" title="设施模式评价">
+                    <i class="fas fa-cubes"></i> 设施评价
+                  </button>
                   <button class="btn btn-sm" style="background:#f0fdf4;color:#065f46;border:1px solid #a7f3d0;" onclick="goToReport('${p.projectId}')" title="报告管理">
                     <i class="fas fa-file-alt"></i> 报告
                   </button>
@@ -2056,6 +2059,7 @@
                     <div class="action-menu-item" onclick="editProject('${p.projectId}')"><i class="fas fa-edit" style="width:18px;"></i> 编辑</div>
                     <div class="action-menu-item" onclick="goToChapterEval('${p.projectId}')"><i class="fas fa-book-open" style="width:18px;"></i> 章节评价</div>
                     <div class="action-menu-item" onclick="goToTypeEval('${p.projectId}')"><i class="fas fa-clipboard-check" style="width:18px;"></i> 分类评价</div>
+                    <div class="action-menu-item" onclick="goToFacilityEval('${p.projectId}')"><i class="fas fa-cubes" style="width:18px;"></i> 设施评价</div>
                     <div class="action-menu-item" onclick="goToReport('${p.projectId}')"><i class="fas fa-file-alt" style="width:18px;"></i> 报告管理</div>
                     <div class="action-menu-divider"></div>
                     <div class="action-menu-item action-menu-item--danger" onclick="deleteProject('${p.projectId}', '${p.projectName}')"><i class="fas fa-trash" style="width:18px;"></i> 删除</div>
@@ -2077,6 +2081,12 @@
     function goToTypeEval(projectId) {
       localStorage.setItem('selectedProjectId', projectId);
       window.location.href = 'evaluation.html';
+    }
+
+    // 跳转到设施模式评价
+    function goToFacilityEval(projectId) {
+      localStorage.setItem('selectedProjectId', projectId);
+      window.location.href = 'facility-evaluation.html';
     }
 
     // 兼容旧调用（默认进入章节模式）

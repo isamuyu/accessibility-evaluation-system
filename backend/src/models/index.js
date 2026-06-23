@@ -11,6 +11,10 @@ const ControlItemCheck = require('./ControlItemCheck');
 const ScoreItem = require('./ScoreItem');
 const Facility = require('./Facility');
 const FacilityScore = require('./FacilityScore');
+const FacilityModeCategory = require('./FacilityModeCategory');
+const FacilityModeClause = require('./FacilityModeClause');
+const FacilityModeInstance = require('./FacilityModeInstance');
+const FacilityModeCheck = require('./FacilityModeCheck');
 const DimensionScore = require('./DimensionScore');
 const Report = require('./Report');
 const FileRecord = require('./FileRecord');
@@ -77,6 +81,22 @@ Report.belongsTo(Building, { foreignKey: 'building_id', as: 'building' });
 DimensionScore.hasMany(Report, { foreignKey: 'dimension_score_id', as: 'reports' });
 Report.belongsTo(DimensionScore, { foreignKey: 'dimension_score_id', as: 'dimensionScore' });
 
+// FacilityModeCategory - FacilityModeClause
+FacilityModeCategory.hasMany(FacilityModeClause, { foreignKey: 'category_code', sourceKey: 'category_code', as: 'clauses' });
+FacilityModeClause.belongsTo(FacilityModeCategory, { foreignKey: 'category_code', targetKey: 'category_code', as: 'category' });
+
+// FacilityModeInstance - FacilityModeCheck
+FacilityModeInstance.hasMany(FacilityModeCheck, { foreignKey: 'instance_id', as: 'checks' });
+FacilityModeCheck.belongsTo(FacilityModeInstance, { foreignKey: 'instance_id', as: 'instance' });
+
+// FacilityModeClause - FacilityModeCheck
+FacilityModeClause.hasMany(FacilityModeCheck, { foreignKey: 'clause_id', as: 'checks' });
+FacilityModeCheck.belongsTo(FacilityModeClause, { foreignKey: 'clause_id', as: 'clause' });
+
+// Building - FacilityModeInstance
+Building.hasMany(FacilityModeInstance, { foreignKey: 'building_id', as: 'facilityModeInstances' });
+FacilityModeInstance.belongsTo(Building, { foreignKey: 'building_id', as: 'building' });
+
 module.exports = {
   sequelize,
   User,
@@ -91,5 +111,9 @@ module.exports = {
   FacilityScore,
   DimensionScore,
   Report,
-  FileRecord
+  FileRecord,
+  FacilityModeCategory,
+  FacilityModeClause,
+  FacilityModeInstance,
+  FacilityModeCheck
 };

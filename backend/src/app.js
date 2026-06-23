@@ -14,6 +14,7 @@ const calculateRoutes = require('./routes/calculate');
 const clauseRoutes = require('./routes/clauses');
 const scoreRoutes = require('./routes/scores');
 const reportRoutes = require('./routes/reports');
+const facilityModeRoutes = require('./routes/facilityMode');
 
 const app = express();
 const PORT = process.env.PORT || 3003;
@@ -40,6 +41,7 @@ app.use('/api/calculate', calculateRoutes);
 app.use('/api/clauses', clauseRoutes);
 app.use('/api/scores', scoreRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/facility-mode', facilityModeRoutes);
 
 // 404处理
 app.use((req, res) => {
