@@ -436,10 +436,28 @@ router.get('/facility/:buildingId', async (req, res) => {
       where: categoryWhere,
       order: [['sort_order', 'ASC']]
     });
+    const categoryCodes = categories.map(c => c.category_code);
 
-    // 查询该建筑的设施
+    // 仅保留有设施评分项的标准条款的类别
+    const scoredCategoryRows = await StandardClause.findAll({
+      where: {
+        clause_type: 'facility',
+        category_code: { [Op.in]: categoryCodes }
+      },
+      attributes: ['category_code'],
+      group: ['category_code'],
+      raw: true
+    });
+    const scoredCategoryCodes = new Set(scoredCategoryRows.map(r => r.category_code));
+
+    const validCategories = categories.filter(c => scoredCategoryCodes.has(c.category_code));
+
+    // 查询该建筑的设施（仅属于有评分项类别的设施）
     const facilities = await Facility.findAll({
-      where: { building_id: buildingId },
+      where: {
+        building_id: buildingId,
+        category_code: { [Op.in]: Array.from(scoredCategoryCodes) }
+      },
       order: [['created_at', 'ASC']]
     });
 
@@ -466,6 +484,8 @@ router.get('/facility/:buildingId', async (req, res) => {
 
     const result = [];
     categories.forEach(cat => {
+      if (!scoredCategoryCodes.has(cat.category_code)) return;
+
       const catFacilities = facilities.filter(f => f.category_code === cat.category_code);
       // 统计已评分的设施数量（至少有一个评分项的设施）
       const scoredCount = catFacilities.filter(f => {
@@ -556,8 +576,22 @@ router.get('/facilities/:buildingId', async (req, res) => {
       });
     }
 
-    // 查询设施
-    const where = { building_id: buildingId };
+    // 查询设施（仅属于有设施评分项类别的设施）
+    const scoredCategoryRows = await StandardClause.findAll({
+      where: {
+        clause_type: 'facility',
+        category_code: { [Op.not]: null }
+      },
+      attributes: ['category_code'],
+      group: ['category_code'],
+      raw: true
+    });
+    const scoredCategoryCodes = new Set(scoredCategoryRows.map(r => r.category_code));
+
+    const where = { 
+      building_id: buildingId,
+      category_code: { [Op.in]: Array.from(scoredCategoryCodes) }
+    };
     if (categoryCode) where.category_code = categoryCode;
 
     const facilities = await Facility.findAll({

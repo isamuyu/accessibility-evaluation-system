@@ -62,25 +62,30 @@ app.use((err, req, res, next) => {
   });
 });
 
-// 数据库连接并启动服务器
-const startServer = async () => {
-  try {
-    await sequelize.authenticate();
-    console.log('数据库连接成功');
-    
-    // 同步模型（开发环境）
-    if (process.env.NODE_ENV === 'development') {
-      await sequelize.sync({ alter: true });
-      console.log('数据库模型同步完成');
-    }
-    
-    app.listen(PORT, () => {
-      console.log(`服务器运行在端口 ${PORT}`);
-    });
-  } catch (error) {
-    console.error('启动失败:', error);
-    process.exit(1);
-  }
-};
+// 测试环境直接导出 app，不启动监听
+if (process.env.NODE_ENV !== 'test') {
+  // 数据库连接并启动服务器
+  const startServer = async () => {
+    try {
+      await sequelize.authenticate();
+      console.log('数据库连接成功');
 
-startServer();
+      // 同步模型（开发环境）
+      if (process.env.NODE_ENV === 'development') {
+        await sequelize.sync({ alter: true });
+        console.log('数据库模型同步完成');
+      }
+
+      app.listen(PORT, () => {
+        console.log(`服务器运行在端口 ${PORT}`);
+      });
+    } catch (error) {
+      console.error('启动失败:', error);
+      process.exit(1);
+    }
+  };
+
+  startServer();
+}
+
+module.exports = app;

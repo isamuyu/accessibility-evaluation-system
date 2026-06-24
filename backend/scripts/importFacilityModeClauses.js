@@ -35,7 +35,6 @@ const TOC_CATEGORY_MAP = [
   { code: 'toilet_basin', chapter: 'Q2' },
   { code: 'toilet_urinal', chapter: 'Q2' },
   { code: 'accessible_toilet_1', chapter: 'Q2' },
-  { code: 'accessible_toilet_2', chapter: 'Q2' },
   { code: 'nursing_room', chapter: 'Q1' },
   { code: 'family_toilet', chapter: 'Q1' },
   { code: 'bathroom_interior', chapter: 'Q2' },
@@ -105,7 +104,7 @@ function parseOptionLine(line) {
     let status = 'passed';
     if (/不参评/.test(cleaned) || /不参评/.test(label)) status = 'na';
     else if (score === 0) status = 'failed';
-    if (label || score > 0) options.push({ label, score, status, isSelected });
+    if (label || score > 0) options.push({ label, score, status, isSelected: false });
   }
   return options;
 }
