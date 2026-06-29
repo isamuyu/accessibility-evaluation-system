@@ -101,6 +101,14 @@ function parseOptionLine(line) {
     const scoreMatch = cleaned.match(/[（(]\s*\+?\s*([\d.]+)\s*分\s*[）)]/);
     const score = scoreMatch ? parseFloat(scoreMatch[1]) : 0;
     let label = cleaned.replace(/[（(]\s*\+?[\d.]+\s*分\s*[）)]/g, '').trim();
+    // 修正“是（+3分）否”这类缺少 ○ 分隔的异常行
+    if (label.endsWith('否')) {
+      label = label.replace(/否$/, '').trim();
+      if (!label) label = '是';
+    }
+    // 去掉选项中残留的“（+3分）”描述，让 label 只剩“是/否/不参评”
+    label = label.replace(/[（(]\s*\+?\s*[\d.]+\s*分\s*[）)]/g, '').trim();
+    if (!label && score > 0) label = '是';
     let status = 'passed';
     if (/不参评/.test(cleaned) || /不参评/.test(label)) status = 'na';
     else if (score === 0) status = 'failed';
