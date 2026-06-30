@@ -36,6 +36,7 @@ const TOC_CATEGORY_MAP = [
   { code: 'toilet_urinal', chapter: 'Q2' },
   { code: 'accessible_toilet_1', chapter: 'Q2' },
   { code: 'nursing_room', chapter: 'Q1' },
+  { code: 'public_bathroom', chapter: 'Q2' },
   { code: 'family_toilet', chapter: 'Q1' },
   { code: 'bathroom_interior', chapter: 'Q2' },
   { code: 'bathroom_config', chapter: 'Q2' },
