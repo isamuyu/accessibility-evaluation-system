@@ -329,28 +329,39 @@ async function importFacilityModeClauses() {
     if (created) categoryCount++;
 
     let effectiveMaxScore = 0;
-    for (let cidx = 0; cidx < category.clauses.length; cidx++) {
-      const clause = category.clauses[cidx];
-      if (!clause.number && !clause.title) {
-        skipCount++;
-        continue;
-      }
-      const originalNumber = clause.number || String(cidx + 1);
+
+    // 先预处理条款，按标准编号自然排序
+    const preparedClauses = category.clauses
+      .map((clause, cidx) => ({ ...clause, originalNumber: clause.number || String(cidx + 1) }))
+      .filter(clause => {
+        if (!clause.number && !clause.title) {
+          skipCount++;
+          return false;
+        }
+        const description = `[${clause.title || clause.originalNumber}] ${clause.content.trim()}`.trim();
+        if (!description || description === '[]') {
+          skipCount++;
+          return false;
+        }
+        if (!clause.isControl && clause.score <= 0) {
+          skipCount++;
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        return a.originalNumber.localeCompare(b.originalNumber, undefined, { numeric: true, sensitivity: 'base' });
+      });
+
+    for (let cidx = 0; cidx < preparedClauses.length; cidx++) {
+      const clause = preparedClauses[cidx];
+      const originalNumber = clause.originalNumber;
       const clauseNumber = `${category.categoryCode}-${originalNumber}`;
-      const description = `[${clause.title || originalNumber}] ${clause.content.trim()}`.trim();
-      if (!description || description === '[]') {
-        skipCount++;
-        continue;
-      }
-      if (!clause.isControl && clause.score <= 0) {
-        skipCount++;
-        continue;
-      }
+      const effectiveScore = clause.isControl ? 0 : clause.score;
+      effectiveMaxScore += effectiveScore;
 
       const { clauseType, chapter } = inferClauseTypeAndChapter(originalNumber, category.chapter);
       const scoreOptions = parseScoreOptions(clause.content, clause.score, clause.isControl);
-      const effectiveScore = clause.isControl ? 0 : clause.score;
-      effectiveMaxScore += effectiveScore;
 
       await FacilityModeClause.findOrCreate({
         where: { clause_number: clauseNumber },
