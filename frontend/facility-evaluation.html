@@ -61,7 +61,10 @@
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .facility-layout { display: grid; grid-template-columns: 280px 1fr; gap: 24px; align-items: start; }
-    .category-list { background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden; }
+    .category-list { background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden; max-height: calc(100vh - 260px); overflow-y: auto; position: sticky; top: 24px; }
+    .category-list::-webkit-scrollbar { width: 6px; }
+    .category-list::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+    .category-list::-webkit-scrollbar-track { background: transparent; }
     .category-item { padding: 14px 16px; border-bottom: 1px solid #f3f4f6; cursor: pointer; transition: background 0.15s; }
     .category-item:hover { background: #f9fafb; }
     .category-item.active { background: #eef2ff; border-left: 3px solid #4f46e5; }
@@ -109,6 +112,14 @@
       .nav-item { justify-content: flex-start; padding: 14px 24px; }
       .main-content { margin-left: 0; padding: 16px; }
       .facility-layout { grid-template-columns: 1fr; }
+      .category-list { max-height: 240px; position: static; margin-bottom: 16px; }
+      .header { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .instance-grid { grid-template-columns: 1fr; }
+      .modal-content { width: 95%; max-height: 92vh; padding-top: 0; }
+      .clause-options { flex-direction: column; align-items: flex-start; }
+      .option-btn { width: 100%; text-align: center; }
+      .category-name { font-size: 13px; }
+      .category-item { padding: 10px 12px; }
     }
   </style>
 </head>
